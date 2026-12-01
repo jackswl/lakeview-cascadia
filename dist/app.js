@@ -41,7 +41,7 @@ function updateSelection(){const {block,stack,floor}=state,b=ESTATE_UNITS[block]
   $('price-note').hidden=!price.note;$('price-note').textContent=price.note||'';
   Object.entries(labelElements).forEach(([id,el])=>el.classList.toggle('chosen',id===block));
   updateSaved();if(model){model.walkthrough?.leave();model.select(stack,floor);}
-  if(mode==='site')drawSite();if(mode==='plan')drawPlan();if(mode==='indoor')enterSelected();if(mode==='imagery')imagery.show(state);
+  if(mode==='site')drawSite();if(mode==='plan')drawPlan();if(mode==='indoor')enterSelected();
 }
 function persistSaved(){const previous=readData('saved',[]);const others=Array.isArray(previous)?previous.filter(s=>s&&Object.hasOwn(ESTATE_UNITS,s.block)&&Object.hasOwn(ESTATE_UNITS[s.block].stacks,s.stack)&&currentBand(s)?.type!=='4-room'):[];return writeData('saved',[...others,...saved]);}
 function updateSaved(){const selected=saved.some(s=>keyOf(s)===keyOf(state));$('save-unit').setAttribute('aria-pressed',String(selected));$('save-unit').setAttribute('aria-label',selected?'Remove selected unit from saved units':'Save selected unit');$('save-unit').title=$('save-unit').getAttribute('aria-label');$('save-unit').innerHTML=icon(selected?'check':'bookmark');$('saved-count').textContent=saved.length;}
@@ -74,25 +74,20 @@ function enterSelected(){
   $('scene').focus({preventScroll:true});
 }
 function setMode(value){
-  let roomName;
-  if(mode==='indoor'&&value==='imagery'){const w=model.walkthrough;roomName=w.places[w.placeIndex]?.label?.replace(/ window(?: \d+)?$/,'');}
   if(mode==='indoor')model?.walkthrough?.leave();
   mode=['indoor','estate'].includes(value)&&!model?'site':value;
   const indoor=mode==='indoor',estate=mode==='estate',plan=mode==='plan';
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   $('scene').hidden=!estate&&!indoor;$('scene').setAttribute('aria-label',estateAria);
   $('labels').hidden=!estate;$('map').hidden=mode!=='site';$('plan-pane').hidden=!plan;$('plan-caption').hidden=!plan;
-  const real=mode==='imagery';$('imagery-panel').hidden=!real;$('viewer').classList.toggle('imaging',real);
-  $('view-hint').hidden=real;$('viewer').querySelector('.scene-tools').hidden=real;
-  $('compass').hidden=plan||indoor||real;$('compass').querySelector('svg').style.transform='';
+  $('compass').hidden=plan||indoor;$('compass').querySelector('svg').style.transform='';
   $('enter-flat').querySelector('span').textContent=indoor?'Back to estate':'Enter flat';$('inside').hidden=!indoor;$('viewer').classList.toggle('walking',indoor);
   for(const el of document.querySelectorAll('[data-act="in"],[data-act="out"]'))el.hidden=indoor;
   $('view-hint').querySelector('span').textContent=estate?'Drag to orbit · Click a four-room flat to enter':'Drag to pan · Scroll to zoom';
   $('view-hint').querySelector('i').innerHTML=icon(estate?'orbit':'hand');
   $('model-note').textContent=estate?'Approximate 3D model':mode==='site'?'North-up site plan':'Storey plan © HDB';
   $('legend').innerHTML=indoor?'<span class="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener">OneMap © SLA</a></span>':plan?'<span><em class="unit-key"></em>Selected stack</span>':mode==='site'?'<span><em class="stack-key"></em>Four-room stacks in block</span><span><em class="unit-key"></em>Selected stack</span>':'<span><em class="stack-key"></em>Selected stack</span><span><em class="unit-key"></em>Selected unit</span>';
-  if(real){$('legend').textContent='Neighbourhood imagery';$('model-note').textContent='Actual capture locations';imagery.show(state,roomName);}
-  else if(indoor)enterSelected();else if(estate)model.draw();else if(mode==='site')drawSite();else drawPlan();
+  if(indoor)enterSelected();else if(estate)model.draw();else if(mode==='site')drawSite();else drawPlan();
 }
 function changeStorey(step){const f=$('floor'),i=limit(f.selectedIndex+step,0,f.options.length-1);setSelection({...state,floor:Number(f.options[i].value)});}
 function updateSun(){const input=$('sun-date');if(!input.value)return;const minutes=Number($('sun-time').value),hour=Math.floor(minutes/60);$('time-label').value=`${hour%12||12}:${pad(minutes%60)} ${hour>=12?'pm':'am'}`;const sun=solarPosition(input.value,minutes);$('sun-status').textContent=sun.up>0?`Sun ${Math.round(sun.elevation)}° above horizon · ${Math.round(sun.azimuth)%360}° from north`:'Sun below the horizon';if(model)model.setSun(sun);}
@@ -110,6 +105,5 @@ try{model=new PrecinctModel($('scene'),(stack,floor)=>{
   if(!fourRoomStacks(ESTATE_GEOMETRY.stacks[stack].block).includes(String(stack))){toast('Choose a four-room stack to enter.');return;}
   pickStack(stack,floor);setMode('indoor');
 },locateLabels);model.walkthrough=new FlatWalkthrough(model,updateIndoorPose,toast);}catch(error){model=null;console.warn('3D renderer unavailable',error);$('enter-flat').disabled=true;$('enter-flat').title='WebGL is required for the indoor view';document.querySelector('[data-mode="indoor"]').disabled=true;document.querySelector('[data-mode="estate"]').disabled=true;$('sun-status').setAttribute('title','3D shadows require WebGL');toast('3D unavailable in this browser. Showing the site plan.');}
-const imagery=new RealImagery();
-updateSelection();setMode(new URLSearchParams(location.search).get('view')==='imagery'?'imagery':model?'estate':'site');updateSun();
+updateSelection();setMode(model?'estate':'site');updateSun();
 new ResizeObserver(()=>{if(mode==='estate'||mode==='indoor')model.draw();else if(mode==='site')drawSite();else drawPlan();}).observe($('stage'));
