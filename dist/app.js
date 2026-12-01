@@ -82,8 +82,9 @@ function setMode(value){
   $('labels').hidden=!estate;$('map').hidden=mode!=='site';$('plan-pane').hidden=!plan;$('plan-caption').hidden=!plan;
   $('compass').hidden=plan||indoor;$('compass').querySelector('svg').style.transform='';
   $('enter-flat').querySelector('span').textContent=indoor?'Back to estate':'Enter flat';$('inside').hidden=!indoor;$('viewer').classList.toggle('walking',indoor);
+  $('room-controls').hidden=!indoor;
   for(const el of document.querySelectorAll('[data-act="in"],[data-act="out"]'))el.hidden=indoor;
-  $('view-hint').querySelector('span').textContent=estate?'Drag to orbit · Click a four-room flat to enter':'Drag to pan · Scroll to zoom';
+  $('view-hint').querySelector('span').textContent=estate?'Drag to orbit · Click a four-room flat to select it':'Drag to pan · Scroll to zoom';
   $('view-hint').querySelector('i').innerHTML=icon(estate?'orbit':'hand');
   $('model-note').textContent=estate?'Approximate 3D model':mode==='site'?'North-up site plan':'Storey plan © HDB';
   $('legend').innerHTML=indoor?'<span class="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener">OneMap © SLA</a></span>':plan?'<span><em class="unit-key"></em>Selected stack</span>':mode==='site'?'<span><em class="stack-key"></em>Four-room stacks in block</span><span><em class="unit-key"></em>Selected stack</span>':'<span><em class="stack-key"></em>Selected stack</span><span><em class="unit-key"></em>Selected unit</span>';
@@ -102,8 +103,8 @@ bindIndoorControls();
 const sourceBox=$('map-sources');sourceBox.append(document.createTextNode(NEIGHBOURHOOD.attribution+' '));
 for(const source of NEIGHBOURHOOD.sources){const a=document.createElement('a');a.href=source.url;a.textContent=source.title;a.target='_blank';a.rel='noopener';sourceBox.append(a,document.createTextNode(' '));}
 try{model=new PrecinctModel($('scene'),(stack,floor)=>{
-  if(!fourRoomStacks(ESTATE_GEOMETRY.stacks[stack].block).includes(String(stack))){toast('Choose a four-room stack to enter.');return;}
-  pickStack(stack,floor);setMode('indoor');
+  if(!fourRoomStacks(ESTATE_GEOMETRY.stacks[stack].block).includes(String(stack))){toast('Choose a four-room stack.');return;}
+  pickStack(stack,floor);
 },locateLabels);model.walkthrough=new FlatWalkthrough(model,updateIndoorPose,toast);}catch(error){model=null;console.warn('3D renderer unavailable',error);$('enter-flat').disabled=true;$('enter-flat').title='WebGL is required for the indoor view';document.querySelector('[data-mode="indoor"]').disabled=true;document.querySelector('[data-mode="estate"]').disabled=true;$('sun-status').setAttribute('title','3D shadows require WebGL');toast('3D unavailable in this browser. Showing the site plan.');}
 updateSelection();setMode(model?'estate':'site');updateSun();
 new ResizeObserver(()=>{if(mode==='estate'||mode==='indoor')model.draw();else if(mode==='site')drawSite();else drawPlan();}).observe($('stage'));

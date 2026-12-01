@@ -14,13 +14,17 @@
   <div class="workspace">
     <section class="viewer panel" id="viewer" aria-label="Precinct viewer">
       <div class="viewer-bar"><h2><i data-icon="cube"></i>Precinct viewer</h2><div class="modes" aria-label="Viewer mode"><button data-mode="estate" aria-pressed="true">3D estate</button><button data-mode="site" aria-pressed="false">Site plan</button><button data-mode="plan" aria-pressed="false">Floor plan</button><button data-mode="indoor" aria-pressed="false">Indoors</button></div></div>
+      <div id="room-controls" class="place-controls" hidden>
+        <label for="room-place">Go to room</label>
+        <div class="select-wrap"><select id="room-place"></select></div>
+        <button id="window-jump" title="Stand at the window" aria-label="Stand at the window"><i data-icon="direction"></i>At window</button>
+      </div>
       <div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Interactive 3D estate model. Drag to orbit. Use arrow keys to rotate and plus or minus to zoom. Select any unit using the controls beside the model."></canvas><canvas hidden id="map" tabindex="0" aria-label="Top-down site plan. Click a stack, or choose one in the unit explorer."></canvas><div id="labels" aria-label="Block labels"></div>
         <div id="plan-pane" hidden tabindex="0" aria-label="Official floor plan. Scroll to zoom and drag to pan."><div id="plan-paper"><img id="plan-image" draggable="false" alt=""><div id="plan-markers"></div></div></div>
         <div id="compass" aria-label="North"><span>N</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 5 23-5-3Z" fill="#28443b"/><path d="M16 2 11 25l5-3Z" fill="#9aa99a"/></svg></div>
         <div id="plan-caption" hidden></div>
         <div id="inside" hidden>
           <div class="inside-title"><span id="indoor-unit"></span><a id="indoor-price" target="_blank" rel="noopener"></a></div>
-          <div class="place-controls"><label class="sr-only" for="room-place">Go to room or window</label><select id="room-place"></select><button id="window-jump" title="Stand at the window" aria-label="Stand at the window"><i data-icon="direction"></i> At window</button></div>
           <div class="walk-location"><canvas id="mini-plan" aria-label="Your position and direction on the flat layout"></canvas><div id="look-heading"></div></div>
           <div id="walk-pad" aria-label="Walk controls"><button data-walk="w" aria-label="Walk forward" title="Walk forward">▴</button><button data-walk="a" aria-label="Step left" title="Step left">◂</button><button data-walk="s" aria-label="Walk backward" title="Walk backward">▾</button><button data-walk="d" aria-label="Step right" title="Step right">▸</button></div>
         </div>
